@@ -28,7 +28,11 @@ struct ContentView: View {
             }
             if show_status_text {
                 Text("Files found: \(files_found.count)")
-                
+                List{
+                    ForEach(files_found, id: \.self) { file in
+                        Text(file)
+                    }
+                }
             }
 
         }
@@ -60,6 +64,10 @@ struct ContentView: View {
         } catch {
             print("Error \(error)")
         }
+    }
+    
+    func create_output_list(files_found: [String]) {
+        
     }
 }
 
