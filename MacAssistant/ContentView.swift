@@ -27,7 +27,7 @@ struct ContentView: View {
                 
             }
             if show_status_text {
-                Text("Files found: \(files_found)")
+                Text("Files found: \(files_found.count)")
                 
             }
 
@@ -38,6 +38,7 @@ struct ContentView: View {
     
     func search_files(file_name: String){
         show_status_text = true
+        // create a process and set its output to a pipe
         let pipe = Pipe()
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/usr/bin/mdfind")
@@ -45,14 +46,15 @@ struct ContentView: View {
         process.standardOutput = pipe
         
         do {
+            // start process
             try process.run()
+            // write mdfind output to data variable
             let data = pipe.fileHandleForReading.readDataToEndOfFile()
-            
+            // convert raw bytes output to string
             if let output = String(data: data, encoding: .utf8) {
+                // split output at new lines and make every part a string
                 files_found = output.split(whereSeparator: \.isNewline).map{String($0)}
                 print(files_found)
-                
-                
             }
             
         } catch {
