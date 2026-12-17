@@ -10,7 +10,8 @@ import SwiftUI
 
 struct ContentView: View {
     @State private var search_text: String = ""
-    @State var show_status_text: Bool = false
+    @State private var show_status_text: Bool = false
+    @State private var files_found: [String] = []
     var body: some View {
         VStack {
             HStack {
@@ -26,7 +27,7 @@ struct ContentView: View {
                 
             }
             if show_status_text {
-                Text("Files found: \(search_text)")
+                Text("Files found: \(files_found)")
                 
             }
 
@@ -48,7 +49,10 @@ struct ContentView: View {
             let data = pipe.fileHandleForReading.readDataToEndOfFile()
             
             if let output = String(data: data, encoding: .utf8) {
-                print(output)
+                files_found = output.split(whereSeparator: \.isNewline).map{String($0)}
+                print(files_found)
+                
+                
             }
             
         } catch {
