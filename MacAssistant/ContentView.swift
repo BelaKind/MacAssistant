@@ -30,7 +30,14 @@ struct ContentView: View {
                 Text("Files found: \(files_found.count)")
                 List{
                     ForEach(files_found, id: \.self) { file in
-                        Text(file)
+                        HStack{
+                            Text(file)
+                            Spacer()
+                            Button("open file", systemImage: "arrow.up.forward.app.fill") {
+                                NSWorkspace.shared.open(URL(fileURLWithPath: file))
+                            }
+                        }
+                        
                     }
                 }
             }
@@ -64,10 +71,6 @@ struct ContentView: View {
         } catch {
             print("Error \(error)")
         }
-    }
-    
-    func create_output_list(files_found: [String]) {
-        
     }
 }
 
