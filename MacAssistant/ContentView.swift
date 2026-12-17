@@ -9,18 +9,23 @@
 import SwiftUI
 
 struct ContentView: View {
-    @State private var name: String = ""
+    @State private var search_text: String = ""
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)    }
-        
-        TextField(
-            "Search for files",
-            text: $name
-        )
-        .padding()
+        HStack {
+            TextField(
+                "Search for files",
+                text: $search_text
+            )
+            Button("search") {
+                search_files(file_name: search_text)
+            }
+
+        }
+                .padding()
+    }
+    
+    func search_files(file_name: String){
+        print(file_name)
     }
 }
 
