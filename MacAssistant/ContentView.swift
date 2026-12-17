@@ -27,16 +27,33 @@ struct ContentView: View {
             }
             if show_status_text {
                 Text("Files found: \(search_text)")
+                
             }
 
         }
         
-                .padding()
+        .padding()
     }
     
     func search_files(file_name: String){
-        print(file_name)
         show_status_text = true
+        let pipe = Pipe()
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/usr/bin/mdfind")
+        process.arguments = ["-name", file_name]
+        process.standardOutput = pipe
+        
+        do {
+            try process.run()
+            let data = pipe.fileHandleForReading.readDataToEndOfFile()
+            
+            if let output = String(data: data, encoding: .utf8) {
+                print(output)
+            }
+            
+        } catch {
+            print("Error \(error)")
+        }
     }
 }
 
