@@ -31,13 +31,17 @@ struct ContentView: View {
                 List{
                     ForEach(files_found, id: \.self) { file in
                         HStack{
-                            Text(file)
+                            VStack(alignment: .leading){
+                                Text(file)
+                                Text(URL(fileURLWithPath: file).lastPathComponent)
+                            }
+                            
                             Spacer()
                             Button("open file", systemImage: "arrow.up.forward.app.fill") {
                                 NSWorkspace.shared.open(URL(fileURLWithPath: file))
                             }
                         }
-                        
+                        .padding()
                     }
                 }
             }
