@@ -12,8 +12,9 @@ struct ContentView: View {
     @State private var search_text: String = ""
     @State private var show_status_text: Bool = false
     @State private var files_found: [String] = []
+    @State private var limit_search: Bool = true
     var body: some View {
-        VStack {
+        VStack(alignment: .leading) {
             HStack {
                 TextField(
                     "Search for files",
@@ -26,6 +27,8 @@ struct ContentView: View {
                 
                 
             }
+            Toggle("only search in home directory", isOn: $limit_search)
+                .toggleStyle(.checkbox)
             if show_status_text {
                 Text("Files found: \(files_found.count)")
                 List{
@@ -67,7 +70,11 @@ struct ContentView: View {
         let pipe = Pipe()
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/usr/bin/mdfind")
-        process.arguments = ["-name", file_name]
+        if(limit_search) {
+            process.arguments = ["-onlyin", FileManager.default.homeDirectoryForCurrentUser.path, "-name", file_name]
+        }else {
+            process.arguments = ["-name", file_name]
+        }
         process.standardOutput = pipe
         
         do {
