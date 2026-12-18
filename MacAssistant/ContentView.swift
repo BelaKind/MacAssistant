@@ -42,8 +42,8 @@ struct ContentView: View {
                             
                             
                             Spacer()
-                            Button("open file", systemImage: "arrow.up.forward.app.fill") {
-                                NSWorkspace.shared.open(URL(fileURLWithPath: file))
+                            Button("open in finder", systemImage: "arrow.up.forward.app.fill") {
+                                NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: file)])
                             }
                         }
                         .padding()
