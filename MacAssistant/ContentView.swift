@@ -30,10 +30,12 @@ struct ContentView: View {
                 Text("Files found: \(files_found.count)")
                 List{
                     ForEach(files_found, id: \.self) { file in
+                        let file_url = URL(fileURLWithPath: file)
                         HStack{
-                            Button(action: {NSWorkspace.shared.open(URL(fileURLWithPath: file))}, label: {
+                            Button(action: {NSWorkspace.shared.open(file_url)}, label: {
+                                Image(nsImage: NSWorkspace.shared.icon(forFile: file))
                                 VStack(alignment: .leading){
-                                    Text(URL(fileURLWithPath: file).lastPathComponent)
+                                    Text(file_url.lastPathComponent)
                                     Text(file)
                                         .foregroundStyle(.gray)
                                 }
@@ -43,7 +45,7 @@ struct ContentView: View {
                             
                             Spacer()
                             Button("open in finder", systemImage: "arrow.up.forward.app.fill") {
-                                NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: file)])
+                                NSWorkspace.shared.activateFileViewerSelecting([file_url])
                             }
                         }
                         .padding()
