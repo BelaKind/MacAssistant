@@ -59,6 +59,9 @@ struct ContentView: View {
     }
     
     func search_files(file_name: String){
+        if(file_name.count < 3) {
+            return
+        }
         show_status_text = true
         // create a process and set its output to a pipe
         let pipe = Pipe()
@@ -76,6 +79,7 @@ struct ContentView: View {
             if let output = String(data: data, encoding: .utf8) {
                 // split output at new lines and make every part a string
                 files_found = output.split(whereSeparator: \.isNewline).map{String($0)}
+                files_found = Array(files_found.prefix(100))
                 print(files_found)
             }
             
