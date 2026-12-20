@@ -13,6 +13,7 @@ struct ContentView: View {
     @State private var show_status_text: Bool = false
     @State private var files_found: [String] = []
     @State private var limit_search: Bool = true
+    @State private var number_of_all_results: Int = 0
     var body: some View {
         VStack(alignment: .leading) {
             HStack {
@@ -30,7 +31,7 @@ struct ContentView: View {
             Toggle("only search in home directory", isOn: $limit_search)
                 .toggleStyle(.checkbox)
             if show_status_text {
-                Text("Files found: \(files_found.count)")
+                Text("Files found: \(files_found.count) of \(number_of_all_results)")
                 List{
                     ForEach(files_found, id: \.self) { file in
                         let file_url = URL(fileURLWithPath: file)
@@ -86,6 +87,7 @@ struct ContentView: View {
             if let output = String(data: data, encoding: .utf8) {
                 // split output at new lines and make every part a string
                 files_found = output.split(whereSeparator: \.isNewline).map{String($0)}
+                number_of_all_results = files_found.count // get number of results before it cuts at 100
                 files_found = Array(files_found.prefix(100))
                 print(files_found)
             }
