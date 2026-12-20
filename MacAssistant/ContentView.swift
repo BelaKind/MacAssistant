@@ -22,8 +22,16 @@ struct ContentView: View {
                     text: $search_text
                 )
                 Button("search") {
-                    search_files(file_name: search_text)
-                    
+                    Task {
+                        let search_query = search_text
+                        let limited = limit_search
+                        files_found = await Task.detached {
+                            return search_files(search_query: search_query, only_in_home_dir: limited)
+                        }.value
+                        number_of_all_results = files_found.count
+                        show_status_text = true
+                        files_found = Array(files_found.prefix(100))
+                    }
                 }
                 
                 
@@ -63,8 +71,8 @@ struct ContentView: View {
     }
     
     
-    func search_files(file_name: String, only_in_home_dir: Bool) -> Array<String>{
-        if(file_name.count < 3) {
+    nonisolated func search_files(search_query: String, only_in_home_dir: Bool) -> Array<String>{
+        if(search_query.count < 3) {
             return []
         }
         // create a process and set its output to a pipe
@@ -72,9 +80,9 @@ struct ContentView: View {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/usr/bin/mdfind")
         if only_in_home_dir {
-            process.arguments = ["-onlyin", FileManager.default.homeDirectoryForCurrentUser.path, "-name", file_name]
+            process.arguments = ["-onlyin", FileManager.default.homeDirectoryForCurrentUser.path, "-name", search_query]
         }else {
-            process.arguments = ["-name", file_name]
+            process.arguments = ["-name", search_query]
         }
         process.standardOutput = pipe
         
@@ -87,9 +95,6 @@ struct ContentView: View {
             if let output = String(data: data, encoding: .utf8) {
                 // split output at new lines and make every part a string
                 let files_found = output.split(whereSeparator: \.isNewline).map{String($0)}
-                //var number_of_all_results = files_found.count // get number of results before it cuts at 100
-               // files_found = Array(files_found.prefix(100))
-                //print(files_found)
                 return files_found
             }
             
