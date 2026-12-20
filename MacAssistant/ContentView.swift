@@ -14,6 +14,7 @@ struct ContentView: View {
     @State private var files_found: [String] = []
     @State private var limit_search: Bool = true
     @State private var number_of_all_results: Int = 0
+    @State private var search_task: Task<Void, Never>?
     var body: some View {
         VStack(alignment: .leading) {
             HStack {
@@ -99,12 +100,21 @@ struct ContentView: View {
     }
     
     func start_search() {
-        Task {
+        search_task?.cancel() // cancel old task if one exists
+        search_task = Task {
+            try? await Task.sleep(for: .seconds(0.3)) // wait for 0.3 sec before executing the tasks code
+            if Task.isCancelled { // check if canelled
+                return
+            }
             let search_query = search_text
             let limited = limit_search
-            files_found = await Task.detached {
+            let result = await Task.detached {
                 return search_files(search_query: search_query, only_in_home_dir: limited)
             }.value
+            if Task.isCancelled {
+                return
+            }
+            files_found = result
             number_of_all_results = files_found.count
             show_status_text = true
             files_found = Array(files_found.prefix(100))
