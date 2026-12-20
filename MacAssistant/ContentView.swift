@@ -11,7 +11,7 @@ import SwiftUI
 struct ContentView: View {
     @State private var search_text: String = ""
     @State private var show_status_text: Bool = false
-    @State private var files_found: [String] = []
+    @State private var files_found: [File] = []
     @State private var limit_search: Bool = true
     @State private var number_of_all_results: Int = 0
     @State private var search_task: Task<Void, Never>?
@@ -36,14 +36,16 @@ struct ContentView: View {
             if show_status_text {
                 Text("Files found: \(files_found.count) of \(number_of_all_results)")
                 List{
-                    ForEach(files_found, id: \.self) { file in
-                        let file_url = URL(fileURLWithPath: file)
+                    ForEach(files_found, id: \.path) { file in
+                        let file_url = URL(fileURLWithPath: file.path)
                         HStack{
                             Button(action: {NSWorkspace.shared.open(file_url)}, label: {
-                                Image(nsImage: NSWorkspace.shared.icon(forFile: file))
+                                Image(nsImage: NSWorkspace.shared.icon(forFile: file.path))
                                 VStack(alignment: .leading){
                                     Text(file_url.lastPathComponent)
-                                    Text(file)
+                                    Text(file.path)
+                                        .foregroundStyle(.gray)
+                                    Text("\(file.create_date)")
                                         .foregroundStyle(.gray)
                                 }
                             })
@@ -103,15 +105,16 @@ struct ContentView: View {
         search_task?.cancel() // cancel old task if one exists
         search_task = Task {
             try? await Task.sleep(for: .seconds(0.3)) // wait for 0.3 sec before executing the tasks code
-            if Task.isCancelled { // check if canelled
+            if Task.isCancelled { // check if cancelled
                 return
             }
             let search_query = search_text
             let limited = limit_search
             let result = await Task.detached {
-                return search_files(search_query: search_query, only_in_home_dir: limited)
+                let paths = search_files(search_query: search_query, only_in_home_dir: limited)
+                return sort_files(files_to_sort: paths)
             }.value
-            if Task.isCancelled {
+            if Task.isCancelled { // check if cancelled
                 return
             }
             files_found = result
@@ -119,6 +122,28 @@ struct ContentView: View {
             show_status_text = true
             files_found = Array(files_found.prefix(100))
         }
+    }
+    
+    struct File {
+        var path: String
+        var create_date: Date
+    }
+    
+    nonisolated func sort_files(files_to_sort: [String]) -> [File] {
+        var sorted_results_list: [File] = []
+        // for every path in the array ->
+        for file in files_to_sort {
+            let file_url = URL(fileURLWithPath: file)
+            let file_create_date = try? file_url.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
+            let current_file = File(path: file, create_date: file_create_date ?? Date.distantPast) // create a File for every path/date combination
+            sorted_results_list.append(current_file) // add File to sorted_results_list Array
+        }
+        
+        // - sort the array by the date
+        sorted_results_list = sorted_results_list.sorted(by: { a, b in
+            return a.create_date > b.create_date
+        })
+        return sorted_results_list
     }
 }
 
