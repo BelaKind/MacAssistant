@@ -21,17 +21,11 @@ struct ContentView: View {
                     "Search for files",
                     text: $search_text
                 )
+                .onChange(of: search_text) {
+                    start_search()
+                }
                 Button("search") {
-                    Task {
-                        let search_query = search_text
-                        let limited = limit_search
-                        files_found = await Task.detached {
-                            return search_files(search_query: search_query, only_in_home_dir: limited)
-                        }.value
-                        number_of_all_results = files_found.count
-                        show_status_text = true
-                        files_found = Array(files_found.prefix(100))
-                    }
+                    start_search()
                 }
                 
                 
@@ -102,6 +96,19 @@ struct ContentView: View {
             print("Error \(error)")
         }
         return []
+    }
+    
+    func start_search() {
+        Task {
+            let search_query = search_text
+            let limited = limit_search
+            files_found = await Task.detached {
+                return search_files(search_query: search_query, only_in_home_dir: limited)
+            }.value
+            number_of_all_results = files_found.count
+            show_status_text = true
+            files_found = Array(files_found.prefix(100))
+        }
     }
 }
 
