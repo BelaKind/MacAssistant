@@ -62,16 +62,16 @@ struct ContentView: View {
         .padding()
     }
     
-    func search_files(file_name: String){
+    
+    func search_files(file_name: String, only_in_home_dir: Bool) -> Array<String>{
         if(file_name.count < 3) {
-            return
+            return []
         }
-        show_status_text = true
         // create a process and set its output to a pipe
         let pipe = Pipe()
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/usr/bin/mdfind")
-        if(limit_search) {
+        if only_in_home_dir {
             process.arguments = ["-onlyin", FileManager.default.homeDirectoryForCurrentUser.path, "-name", file_name]
         }else {
             process.arguments = ["-name", file_name]
@@ -86,15 +86,17 @@ struct ContentView: View {
             // convert raw bytes output to string
             if let output = String(data: data, encoding: .utf8) {
                 // split output at new lines and make every part a string
-                files_found = output.split(whereSeparator: \.isNewline).map{String($0)}
-                number_of_all_results = files_found.count // get number of results before it cuts at 100
-                files_found = Array(files_found.prefix(100))
-                print(files_found)
+                let files_found = output.split(whereSeparator: \.isNewline).map{String($0)}
+                //var number_of_all_results = files_found.count // get number of results before it cuts at 100
+               // files_found = Array(files_found.prefix(100))
+                //print(files_found)
+                return files_found
             }
             
         } catch {
             print("Error \(error)")
         }
+        return []
     }
 }
 
