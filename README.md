@@ -11,6 +11,12 @@ A smarter alternative to Siri for your Mac: find any file instantly, organize yo
 To use this program you have to download it under the releases section.
 Because this program is not signed by Apple you have to start it and then go into System Settings -> Privacy & Security and click on "Open Anyway".
 
+## Requirements
+
+- Mac with Apple silicon (M1 or newer)
+- macOS 14 (Sonoma) or newer
+- Spotlight indexing must be enabled, because the search uses `mdfind`. Files that are not indexed by Spotlight won't be found.
+
 ## How to use
 
 You can type your search in the text field and also sort the results to find your files.
