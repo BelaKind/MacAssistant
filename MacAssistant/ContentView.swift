@@ -46,6 +46,9 @@ struct ContentView: View {
             HStack {
                 Toggle("only search in home directory", isOn: $limit_search)
                     .toggleStyle(.checkbox)
+                    .onChange(of: limit_search) {
+                        start_search()
+                    }
                 Spacer()
                 Picker("Sort by", selection: $search_dropdown) {
                     ForEach(SortOptions.allCases) { option in
