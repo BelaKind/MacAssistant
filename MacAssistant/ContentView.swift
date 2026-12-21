@@ -15,6 +15,18 @@ struct ContentView: View {
     @State private var limit_search: Bool = true
     @State private var number_of_all_results: Int = 0
     @State private var search_task: Task<Void, Never>?
+    @State private var search_dropdown: SortOptions = .newest
+    
+    enum SortOptions: String, CaseIterable, Identifiable {
+        case newest = "newest"
+        case oldest = "oldest"
+        case size = "size"
+        case modified = "modified"
+        case name = "A-Z"
+        var id: Self { self }
+    }
+    
+    
     var body: some View {
         VStack(alignment: .leading) {
             HStack {
@@ -31,8 +43,22 @@ struct ContentView: View {
                 
                 
             }
-            Toggle("only search in home directory", isOn: $limit_search)
-                .toggleStyle(.checkbox)
+            HStack {
+                Toggle("only search in home directory", isOn: $limit_search)
+                    .toggleStyle(.checkbox)
+                Spacer()
+                Picker("Sort by", selection: $search_dropdown) {
+                    ForEach(SortOptions.allCases) { option in
+                        Text(option.rawValue)
+                    }
+                }
+                .onChange(of: search_dropdown) {
+                    start_search()
+                }
+                Spacer()
+            }
+            
+            
             if show_status_text {
                 Text("Files found: \(files_found.count) of \(number_of_all_results)")
                 List{
@@ -117,9 +143,10 @@ struct ContentView: View {
             }
             let search_query = search_text
             let limited = limit_search
+            let sort_option = search_dropdown
             let result = await Task.detached {
                 let paths = search_files(search_query: search_query, only_in_home_dir: limited)
-                return sort_files(files_to_sort: paths)
+                return sort_files(files_to_sort: paths, sort_by: sort_option)
             }.value
             if Task.isCancelled { // check if cancelled
                 return
@@ -134,22 +161,43 @@ struct ContentView: View {
     struct File {
         var path: String
         var modify_date: Date
+        var creation_date: Date
+        var size: Int
+        var name: String
     }
     
-    nonisolated func sort_files(files_to_sort: [String]) -> [File] {
+    nonisolated func sort_files(files_to_sort: [String], sort_by: SortOptions) -> [File] {
         var sorted_results_list: [File] = []
         // for every path in the array ->
         for file in files_to_sort {
             let file_url = URL(fileURLWithPath: file)
-            let file_create_date = try? file_url.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
-            let current_file = File(path: file, modify_date: file_create_date ?? Date.distantPast) // create a File for every path/date combination
+            let file_meta_data = try? file_url.resourceValues(forKeys: [.contentModificationDateKey, .creationDateKey, .fileSizeKey])
+            let current_file = File(path: file, modify_date: file_meta_data?.contentModificationDate ?? Date.distantPast, creation_date: file_meta_data?.creationDate ?? Date.distantPast, size: file_meta_data?.fileSize ?? 0, name: file_url.lastPathComponent) // create a File with the needed meta data
             sorted_results_list.append(current_file) // add File to sorted_results_list Array
         }
+        switch sort_by {
+        case .newest:
+            sorted_results_list = sorted_results_list.sorted(by: { a, b in
+                return a.creation_date > b.creation_date
+            })
+        case .oldest:
+            sorted_results_list = sorted_results_list.sorted(by: { a, b in
+                return a.creation_date < b.creation_date
+            })
+        case .size:
+            sorted_results_list = sorted_results_list.sorted(by: { a, b in
+                return a.size > b.size
+            })
+        case .name:
+            sorted_results_list = sorted_results_list.sorted(by: { a, b in
+                return a.name < b.name
+            })
+        case .modified:
+            sorted_results_list = sorted_results_list.sorted(by: { a, b in
+                return a.modify_date > b.modify_date
+            })
+        }
         
-        // - sort the array by the date
-        sorted_results_list = sorted_results_list.sorted(by: { a, b in
-            return a.modify_date > b.modify_date
-        })
         return sorted_results_list
     }
 }
