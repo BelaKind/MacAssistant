@@ -45,8 +45,15 @@ struct ContentView: View {
                                     Text(file_url.lastPathComponent)
                                     Text(file.path)
                                         .foregroundStyle(.gray)
-                                    Text("\(file.create_date)")
-                                        .foregroundStyle(.gray)
+                                    HStack {
+                                        Text("\(file.modify_date, style: .date)")
+                                            .foregroundStyle(.gray)
+                                            .font(.caption2)
+                                        Text("\(file.modify_date, style: .time)")
+                                            .foregroundStyle(.gray)
+                                            .font(.caption2)
+                                    }
+                                    
                                 }
                             })
                             .buttonStyle(.plain)
@@ -126,7 +133,7 @@ struct ContentView: View {
     
     struct File {
         var path: String
-        var create_date: Date
+        var modify_date: Date
     }
     
     nonisolated func sort_files(files_to_sort: [String]) -> [File] {
@@ -135,13 +142,13 @@ struct ContentView: View {
         for file in files_to_sort {
             let file_url = URL(fileURLWithPath: file)
             let file_create_date = try? file_url.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
-            let current_file = File(path: file, create_date: file_create_date ?? Date.distantPast) // create a File for every path/date combination
+            let current_file = File(path: file, modify_date: file_create_date ?? Date.distantPast) // create a File for every path/date combination
             sorted_results_list.append(current_file) // add File to sorted_results_list Array
         }
         
         // - sort the array by the date
         sorted_results_list = sorted_results_list.sorted(by: { a, b in
-            return a.create_date > b.create_date
+            return a.modify_date > b.modify_date
         })
         return sorted_results_list
     }
