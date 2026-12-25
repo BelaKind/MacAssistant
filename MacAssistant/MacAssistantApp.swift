@@ -12,7 +12,7 @@ struct MacAssistantApp: App {
     var body: some Scene {
         MenuBarExtra(
             "MacAssistant",
-            systemImage: "text.page.badge.magnifyingglass"
+            systemImage: "magnifyingglass.circle"
         ) {
             ContentView()
                 .overlay(alignment: .topTrailing) {
