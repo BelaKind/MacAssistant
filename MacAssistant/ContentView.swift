@@ -60,7 +60,7 @@ struct ContentView: View {
                 }
                 Spacer()
             }
-            
+            Spacer()
             
             if show_status_text {
                 Text("Files found: \(files_found.count) of \(number_of_all_results)")
@@ -93,14 +93,26 @@ struct ContentView: View {
                                 NSWorkspace.shared.activateFileViewerSelecting([file_url])
                             }
                         }
-                        .padding()
-                    }
+                                            }
                 }
             }
-
+            
         }
         
         .padding()
+        HStack(alignment: .bottom){
+            Spacer()
+            Button (
+                "quit",
+                systemImage: "xmark.circle"
+            ){
+                NSApp.terminate(nil)
+            }
+            .padding(8)
+            .labelStyle(.iconOnly)
+        }
+        
+
     }
     
     

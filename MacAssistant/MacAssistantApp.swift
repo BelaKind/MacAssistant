@@ -16,14 +16,7 @@ struct MacAssistantApp: App {
         ) {
             ContentView()
                 .overlay(alignment: .topTrailing) {
-                    Button (
-                        "quit",
-                        systemImage: "xmark.circle"
-                    ){
-                        NSApp.terminate(nil)
-                    }
-                    .padding(6)
-                    .labelStyle(.iconOnly)
+                    
                 }
                 .frame(width: 600, height: 360)
             
