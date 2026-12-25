@@ -74,6 +74,9 @@ struct ContentView: View {
                                     Text(file_url.lastPathComponent)
                                     Text(file.path)
                                         .foregroundStyle(.gray)
+                                        .lineLimit(1)
+                                        .truncationMode(.head)
+                                        .help(Text(file.path))
                                     HStack {
                                         Text("\(file.modify_date, style: .date)")
                                             .foregroundStyle(.gray)
@@ -96,21 +99,22 @@ struct ContentView: View {
                                             }
                 }
             }
+            HStack(alignment: .bottom){
+                Spacer()
+                Button (
+                    "quit",
+                    systemImage: "xmark.circle"
+                ){
+                    NSApp.terminate(nil)
+                }
+                .padding(4)
+                .labelStyle(.iconOnly)
+            }
             
         }
         
         .padding()
-        HStack(alignment: .bottom){
-            Spacer()
-            Button (
-                "quit",
-                systemImage: "xmark.circle"
-            ){
-                NSApp.terminate(nil)
-            }
-            .padding(8)
-            .labelStyle(.iconOnly)
-        }
+        
         
 
     }
