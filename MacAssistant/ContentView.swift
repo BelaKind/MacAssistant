@@ -8,7 +8,7 @@
 
 import SwiftUI
 
-struct ContentView: View {
+struct MacAssistant: View {
     @State private var search_text: String = ""
     @State private var show_status_text: Bool = false
     @State private var files_found: [File] = []
@@ -28,77 +28,14 @@ struct ContentView: View {
     
     
     var body: some View {
-        VStack(alignment: .leading) {
-            HStack {
-                TextField(
-                    "Search for files",
-                    text: $search_text
-                )
-                .onChange(of: search_text) {
-                    start_search()
-                }
-                Button("search") {
-                    start_search()
-                }
-                
-                
-            }
-            HStack {
-                Toggle("only search in home directory", isOn: $limit_search)
-                    .toggleStyle(.checkbox)
-                    .onChange(of: limit_search) {
-                        start_search()
-                    }
-                Spacer()
-                Picker("Sort by", selection: $search_dropdown) {
-                    ForEach(SortOptions.allCases) { option in
-                        Text(option.rawValue)
-                    }
-                }
-                .onChange(of: search_dropdown) {
-                    start_search()
-                }
-                Spacer()
-            }
+        MenuBarExtra(
+            "MacAssistant",
             
-            
-            if show_status_text {
-                Text("Files found: \(files_found.count) of \(number_of_all_results)")
-                List{
-                    ForEach(files_found, id: \.path) { file in
-                        let file_url = URL(fileURLWithPath: file.path)
-                        HStack{
-                            Button(action: {NSWorkspace.shared.open(file_url)}, label: {
-                                Image(nsImage: NSWorkspace.shared.icon(forFile: file.path))
-                                VStack(alignment: .leading){
-                                    Text(file_url.lastPathComponent)
-                                    Text(file.path)
-                                        .foregroundStyle(.gray)
-                                    HStack {
-                                        Text("\(file.modify_date, style: .date)")
-                                            .foregroundStyle(.gray)
-                                            .font(.caption2)
-                                        Text("\(file.modify_date, style: .time)")
-                                            .foregroundStyle(.gray)
-                                            .font(.caption2)
-                                    }
-                                    
-                                }
-                            })
-                            .buttonStyle(.plain)
-                            
-                            
-                            Spacer()
-                            Button("open in finder", systemImage: "arrow.up.forward.app.fill") {
-                                NSWorkspace.shared.activateFileViewerSelecting([file_url])
-                            }
-                        }
-                        .padding()
-                    }
-                }
-            }
-
+        ) {
+            ContentView()
         }
+        .menuBarExtraStyle(.menu)
+    
         
         .padding()
     }
@@ -202,6 +139,82 @@ struct ContentView: View {
         }
         
         return sorted_results_list
+    }
+}
+
+struct ContentView: View {
+    var body: some View {
+        VStack(alignment: .leading) {
+            HStack {
+                TextField(
+                    "Search for files",
+                    text: $search_text
+                )
+                .onChange(of: search_text) {
+                    start_search()
+                }
+                Button("search") {
+                    start_search()
+                }
+                
+                
+            }
+            HStack {
+                Toggle("only search in home directory", isOn: $limit_search)
+                    .toggleStyle(.checkbox)
+                    .onChange(of: limit_search) {
+                        start_search()
+                    }
+                Spacer()
+                Picker("Sort by", selection: $search_dropdown) {
+                    ForEach(SortOptions.allCases) { option in
+                        Text(option.rawValue)
+                    }
+                }
+                .onChange(of: search_dropdown) {
+                    start_search()
+                }
+                Spacer()
+            }
+            
+            
+            if show_status_text {
+                Text("Files found: \(files_found.count) of \(number_of_all_results)")
+                List{
+                    ForEach(files_found, id: \.path) { file in
+                        let file_url = URL(fileURLWithPath: file.path)
+                        HStack{
+                            Button(action: {NSWorkspace.shared.open(file_url)}, label: {
+                                Image(nsImage: NSWorkspace.shared.icon(forFile: file.path))
+                                VStack(alignment: .leading){
+                                    Text(file_url.lastPathComponent)
+                                    Text(file.path)
+                                        .foregroundStyle(.gray)
+                                    HStack {
+                                        Text("\(file.modify_date, style: .date)")
+                                            .foregroundStyle(.gray)
+                                            .font(.caption2)
+                                        Text("\(file.modify_date, style: .time)")
+                                            .foregroundStyle(.gray)
+                                            .font(.caption2)
+                                    }
+                                    
+                                }
+                            })
+                            .buttonStyle(.plain)
+                            
+                            
+                            Spacer()
+                            Button("open in finder", systemImage: "arrow.up.forward.app.fill") {
+                                NSWorkspace.shared.activateFileViewerSelecting([file_url])
+                            }
+                        }
+                        .padding()
+                    }
+                }
+            }
+
+        }
     }
 }
 
