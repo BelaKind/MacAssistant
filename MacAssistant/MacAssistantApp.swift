@@ -10,8 +10,14 @@ import SwiftUI
 @main
 struct MacAssistantApp: App {
     var body: some Scene {
-        WindowGroup {
+        MenuBarExtra(
+            "MacAssistant",
+            systemImage: "text.page.badge.magnifyingglass"
+        ) {
             ContentView()
+                .frame(width: 600, height: 360)
+            
         }
+        .menuBarExtraStyle(.window)
     }
 }
