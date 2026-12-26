@@ -15,9 +15,6 @@ struct MacAssistantApp: App {
             systemImage: "magnifyingglass.circle"
         ) {
             ContentView()
-                .overlay(alignment: .topTrailing) {
-                    
-                }
                 .frame(width: 600, height: 360)
             
         }

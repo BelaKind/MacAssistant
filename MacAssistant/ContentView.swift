@@ -78,10 +78,11 @@ struct ContentView: View {
                                         .truncationMode(.head)
                                         .help(Text(file.path))
                                     HStack {
-                                        Text("\(file.modify_date, style: .date)")
-                                            .foregroundStyle(.gray)
-                                            .font(.caption2)
-                                        Text("\(file.modify_date, style: .time)")
+                                        
+                                        
+                                        
+                                        let meta_data_text = get_meta_data_text_from_sorting(sort_by: search_dropdown, file: file)
+                                        Text("\(meta_data_text)")
                                             .foregroundStyle(.gray)
                                             .font(.caption2)
                                     }
@@ -107,16 +108,10 @@ struct ContentView: View {
                 ){
                     NSApp.terminate(nil)
                 }
-                .padding(4)
                 .labelStyle(.iconOnly)
             }
-            
         }
-        
-        .padding()
-        
-        
-
+        .padding(8)
     }
     
     
@@ -183,6 +178,7 @@ struct ContentView: View {
         var creation_date: Date
         var size: Int
         var name: String
+        var meta_data_text: String
     }
     
     nonisolated func sort_files(files_to_sort: [String], sort_by: SortOptions) -> [File] {
@@ -191,7 +187,7 @@ struct ContentView: View {
         for file in files_to_sort {
             let file_url = URL(fileURLWithPath: file)
             let file_meta_data = try? file_url.resourceValues(forKeys: [.contentModificationDateKey, .creationDateKey, .fileSizeKey])
-            let current_file = File(path: file, modify_date: file_meta_data?.contentModificationDate ?? Date.distantPast, creation_date: file_meta_data?.creationDate ?? Date.distantPast, size: file_meta_data?.fileSize ?? 0, name: file_url.lastPathComponent) // create a File with the needed meta data
+            let current_file = File(path: file, modify_date: file_meta_data?.contentModificationDate ?? Date.distantPast, creation_date: file_meta_data?.creationDate ?? Date.distantPast, size: file_meta_data?.fileSize ?? 0, name: file_url.lastPathComponent, meta_data_text: "") // create a File with the needed meta data
             sorted_results_list.append(current_file) // add File to sorted_results_list Array
         }
         switch sort_by {
@@ -218,6 +214,23 @@ struct ContentView: View {
         }
         
         return sorted_results_list
+    }
+    
+    func get_meta_data_text_from_sorting(sort_by: SortOptions, file: File) -> String {
+        var meta_data_text: String = ""
+        switch search_dropdown {
+        case .newest:
+            meta_data_text = "\(file.creation_date)"
+        case .oldest:
+            meta_data_text = "\(file.creation_date)"
+        case .size:
+            meta_data_text = "\(file.size)"
+        case .modified:
+            meta_data_text = "\(file.modify_date)"
+        case .name:
+            meta_data_text = "\(file.name)"
+        }
+        return meta_data_text
     }
 }
 
