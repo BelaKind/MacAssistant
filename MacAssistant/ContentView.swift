@@ -63,7 +63,18 @@ struct ContentView: View {
             Spacer()
             
             if show_status_text {
-                Text("Files found: \(files_found.count) of \(number_of_all_results)")
+                if !files_found.isEmpty {
+                    Text("Files found: \(files_found.count) of \(number_of_all_results)")
+                }else{
+                    Text("no files found - make sure to at least type 3 characters")
+                        .padding(3)
+                        .background {
+                            Rectangle()
+                                .fill(.gray)
+                                .opacity(0.2)
+                        }
+                }
+                
                 List{
                     ForEach(files_found, id: \.path) { file in
                         let file_url = URL(fileURLWithPath: file.path)
