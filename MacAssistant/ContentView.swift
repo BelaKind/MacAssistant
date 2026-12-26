@@ -220,15 +220,15 @@ struct ContentView: View {
         var meta_data_text: String = ""
         switch search_dropdown {
         case .newest:
-            meta_data_text = "\(file.creation_date)"
+            meta_data_text = file.creation_date.formatted(date: .abbreviated, time: .shortened)
         case .oldest:
-            meta_data_text = "\(file.creation_date)"
+            meta_data_text = file.creation_date.formatted(date: .abbreviated, time: .shortened)
         case .size:
-            meta_data_text = "\(file.size)"
+            meta_data_text = file.size.formatted(.byteCount(style: .file))
         case .modified:
-            meta_data_text = "\(file.modify_date)"
+            meta_data_text = file.creation_date.formatted(date: .abbreviated, time: .shortened)
         case .name:
-            meta_data_text = "\(file.name)"
+            meta_data_text = "\(file.name.prefix(1))"
         }
         return meta_data_text
     }
