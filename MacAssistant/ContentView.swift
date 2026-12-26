@@ -237,7 +237,7 @@ struct ContentView: View {
         case .size:
             meta_data_text = file.size.formatted(.byteCount(style: .file))
         case .modified:
-            meta_data_text = file.creation_date.formatted(date: .abbreviated, time: .shortened)
+            meta_data_text = file.modify_date.formatted(date: .abbreviated, time: .shortened)
         case .name:
             meta_data_text = "\(file.name.prefix(1))"
         }
