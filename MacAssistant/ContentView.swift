@@ -9,6 +9,9 @@
 import SwiftUI
 
 struct ContentView: View {
+    @Environment(\.appearsActive) var appearsActive
+    @Environment(\.dismiss) var dismiss
+    
     @State private var search_text: String = ""
     @State private var show_status_text: Bool = false
     @State private var files_found: [File] = []
@@ -112,18 +115,34 @@ struct ContentView: View {
                 }
             }
             HStack(alignment: .bottom){
+                
+                Button (
+                    "quit window",
+                    systemImage: "xmark.circle.fill"
+                ){
+                    dismiss()
+                }
+                .labelStyle(.iconOnly)
+                .help(Text("close the app window"))
                 Spacer()
                 Button (
                     "quit",
-                    systemImage: "xmark.circle"
+                    systemImage: "power.circle.fill"
                 ){
                     NSApp.terminate(nil)
                 }
                 .labelStyle(.iconOnly)
+                .help(Text("shut down the app"))
+            }
+        }
+        .onChange(of: appearsActive) {
+            if appearsActive == false {
+                dismiss()
             }
         }
         .padding(8)
     }
+    
     
     
     nonisolated func search_files(search_query: String, only_in_home_dir: Bool) -> Array<String>{
@@ -160,9 +179,11 @@ struct ContentView: View {
     }
     
     func start_search() {
+        
         search_task?.cancel() // cancel old task if one exists
         search_task = Task {
             try? await Task.sleep(for: .seconds(0.3)) // wait for 0.3 sec before executing the tasks code
+            get_folder_permissions()
             if Task.isCancelled { // check if cancelled
                 return
             }
@@ -189,7 +210,6 @@ struct ContentView: View {
         var creation_date: Date
         var size: Int
         var name: String
-        var meta_data_text: String
     }
     
     nonisolated func sort_files(files_to_sort: [String], sort_by: SortOptions) -> [File] {
@@ -197,8 +217,12 @@ struct ContentView: View {
         // for every path in the array ->
         for file in files_to_sort {
             let file_url = URL(fileURLWithPath: file)
-            let file_meta_data = try? file_url.resourceValues(forKeys: [.contentModificationDateKey, .creationDateKey, .fileSizeKey])
-            let current_file = File(path: file, modify_date: file_meta_data?.contentModificationDate ?? Date.distantPast, creation_date: file_meta_data?.creationDate ?? Date.distantPast, size: file_meta_data?.fileSize ?? 0, name: file_url.lastPathComponent, meta_data_text: "") // create a File with the needed meta data
+            let file_meta_data = try? file_url.resourceValues(forKeys: [.contentModificationDateKey, .creationDateKey, .fileSizeKey, .isDirectoryKey])
+            var object_size: Int = file_meta_data?.fileSize ?? 0
+            if file_meta_data?.isDirectory ?? false && sort_by == .size{
+                object_size = get_folder_size_from_url(folder_url: file_url)
+            }
+            let current_file = File(path: file, modify_date: file_meta_data?.contentModificationDate ?? Date.distantPast, creation_date: file_meta_data?.creationDate ?? Date.distantPast, size: object_size, name: file_url.lastPathComponent) // create a File with the needed meta data
             sorted_results_list.append(current_file) // add File to sorted_results_list Array
         }
         switch sort_by {
@@ -243,7 +267,44 @@ struct ContentView: View {
         }
         return meta_data_text
     }
+    
+    func get_folder_permissions() {
+        let home_folder = FileManager.default.homeDirectoryForCurrentUser.lastPathComponent
+        let secured_folders: [String] = ["/Users/\(home_folder)/Documents", "/Users/\(home_folder)/Desktop", "/Users/\(home_folder)/Downloads", "/Users/\(home_folder)/Applications"]
+        for folder in secured_folders {
+            let folder_url = URL(fileURLWithPath: "\(folder)")
+            do {
+                let folder_items = try FileManager.default.contentsOfDirectory(
+                    at: folder_url, includingPropertiesForKeys: nil,
+                    options: [.skipsHiddenFiles])
+                
+            } catch {
+                print("Cannot read directory\(error)")
+            }
+        }
+    }
+    
+   nonisolated func get_folder_size_from_url(folder_url: URL) -> Int {
+        var folder_size: Int = 0
+        do {
+            let folder_items = FileManager.default.enumerator(
+                at: folder_url, includingPropertiesForKeys: nil,
+            )
+            if let unwrapped_item = folder_items{
+                for item in unwrapped_item {
+                    if let url = item as? URL {
+                        let item_size = try? url.resourceValues(forKeys:[.fileSizeKey]).fileSize
+                        if let unwrapped_item_size = item_size {
+                            folder_size += unwrapped_item_size as Int
+                        }
+                    }
+                }
+            }
+        }
+        return folder_size
+    }
 }
+
 
 #Preview {
     ContentView()
