@@ -9,6 +9,9 @@
 import SwiftUI
 
 struct ContentView: View {
+    @Environment(\.appearsActive) var appearsActive
+    @Environment(\.dismiss) var dismiss
+    
     @State private var search_text: String = ""
     @State private var show_status_text: Bool = false
     @State private var files_found: [File] = []
@@ -112,6 +115,11 @@ struct ContentView: View {
                 }
             }
             HStack(alignment: .bottom){
+                Button (
+                    "quit window"
+                ){
+                    dismiss()
+                }
                 Spacer()
                 Button (
                     "quit",
