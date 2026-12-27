@@ -210,7 +210,6 @@ struct ContentView: View {
         var creation_date: Date
         var size: Int
         var name: String
-        var meta_data_text: String
     }
     
     nonisolated func sort_files(files_to_sort: [String], sort_by: SortOptions) -> [File] {
@@ -218,8 +217,12 @@ struct ContentView: View {
         // for every path in the array ->
         for file in files_to_sort {
             let file_url = URL(fileURLWithPath: file)
-            let file_meta_data = try? file_url.resourceValues(forKeys: [.contentModificationDateKey, .creationDateKey, .fileSizeKey])
-            let current_file = File(path: file, modify_date: file_meta_data?.contentModificationDate ?? Date.distantPast, creation_date: file_meta_data?.creationDate ?? Date.distantPast, size: file_meta_data?.fileSize ?? 0, name: file_url.lastPathComponent, meta_data_text: "") // create a File with the needed meta data
+            let file_meta_data = try? file_url.resourceValues(forKeys: [.contentModificationDateKey, .creationDateKey, .fileSizeKey, .isDirectoryKey])
+            var object_size: Int = file_meta_data?.fileSize ?? 0
+            if file_meta_data?.isDirectory ?? false && sort_by == .size{
+                object_size = get_folder_size_from_url(folder_url: file_url)
+            }
+            let current_file = File(path: file, modify_date: file_meta_data?.contentModificationDate ?? Date.distantPast, creation_date: file_meta_data?.creationDate ?? Date.distantPast, size: object_size, name: file_url.lastPathComponent) // create a File with the needed meta data
             sorted_results_list.append(current_file) // add File to sorted_results_list Array
         }
         switch sort_by {
@@ -257,7 +260,6 @@ struct ContentView: View {
             meta_data_text = file.creation_date.formatted(date: .abbreviated, time: .shortened)
         case .size:
             meta_data_text = file.size.formatted(.byteCount(style: .file))
-            print(get_folder_size_from_url(folder_url: URL(fileURLWithPath: "/Users/belakind/Desktop")))
         case .modified:
             meta_data_text = file.modify_date.formatted(date: .abbreviated, time: .shortened)
         case .name:
@@ -282,27 +284,22 @@ struct ContentView: View {
         }
     }
     
-    func get_folder_size_from_url(folder_url: URL) -> Int {
+   nonisolated func get_folder_size_from_url(folder_url: URL) -> Int {
         var folder_size: Int = 0
         do {
-            let folder_items = try FileManager.default.enumerator(
+            let folder_items = FileManager.default.enumerator(
                 at: folder_url, includingPropertiesForKeys: nil,
             )
-            
             if let unwrapped_item = folder_items{
                 for item in unwrapped_item {
                     if let url = item as? URL {
-                        let item_size = try url.resourceValues(forKeys:[.fileSizeKey]).fileSize
+                        let item_size = try? url.resourceValues(forKeys:[.fileSizeKey]).fileSize
                         if let unwrapped_item_size = item_size {
                             folder_size += unwrapped_item_size as Int
                         }
-                        
-                        
                     }
                 }
             }
-        } catch {
-            print("Cannot read directory \(error)")
         }
         return folder_size
     }
