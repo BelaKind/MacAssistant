@@ -83,10 +83,6 @@ struct ContentView: View {
                         }
                     }
                 }
-                Button("search") {
-                   start_search()
-               }
-                Spacer()
             }
             
             
