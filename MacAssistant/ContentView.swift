@@ -179,9 +179,11 @@ struct ContentView: View {
     }
     
     func start_search() {
+        
         search_task?.cancel() // cancel old task if one exists
         search_task = Task {
             try? await Task.sleep(for: .seconds(0.3)) // wait for 0.3 sec before executing the tasks code
+            get_folder_permissions()
             if Task.isCancelled { // check if cancelled
                 return
             }
@@ -261,6 +263,24 @@ struct ContentView: View {
             meta_data_text = "\(file.name.prefix(1))"
         }
         return meta_data_text
+    }
+    
+    func get_folder_permissions() {
+        let secured_folders: [String] = ["/Users/belakind/Documents", "/Users/belakind/Desktop", "/Users/belakind/Downloads"]
+        for folder in secured_folders {
+            var folder_url = URL(fileURLWithPath: "\(folder)")
+            do {
+                let folder_items = try FileManager.default.contentsOfDirectory(
+                    at: folder_url, includingPropertiesForKeys: nil,
+                    options: [.skipsHiddenFiles])
+                for item in folder_items {
+                    print(item.lastPathComponent)
+                }
+                
+            } catch {
+                print("Cannot read directory\(error)")
+            }
+        }
     }
 }
 
