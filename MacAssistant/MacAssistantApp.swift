@@ -15,7 +15,7 @@ struct MacAssistantApp: App {
             systemImage: "magnifyingglass.circle"
         ) {
             ContentView()
-                .frame(width: 600, height: 360)
+                .frame(width: 650, height: 360)
             
         }
         .menuBarExtraStyle(.window)
