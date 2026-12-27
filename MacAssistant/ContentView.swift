@@ -43,45 +43,52 @@ struct ContentView: View {
     
     var body: some View {
         VStack(alignment: .leading) {
-            HStack {
-                TextField(
-                    "Search for files",
-                    text: $search_text
-                )
-                .onChange(of: search_text) {
-                    start_search()
+            HStack(alignment: .top) {
+                VStack {
+                    HStack {
+                        TextField(
+                            "Search for files",
+                            text: $search_text
+                        )
+                        .onChange(of: search_text) {
+                            start_search()
+                        }
+                       
+                        
+                        
+                    }
+                    HStack {
+                        Toggle("only search in home directory", isOn: $limit_search)
+                            .toggleStyle(.checkbox)
+                            .onChange(of: limit_search) {
+                                start_search()
+                            }
+                        Spacer()
+                        Picker("filter", selection: $filter_dropdown) {
+                            ForEach(FilterOptions.allCases) { option in
+                                Text(option.rawValue)
+                            }
+                        }
+                        .onChange(of: filter_dropdown) {
+                            start_search()
+                        }
+                        Picker("Sort by", selection: $search_dropdown) {
+                            ForEach(SortOptions.allCases) { option in
+                                Text(option.rawValue)
+                            }
+                        }
+                        .onChange(of: search_dropdown) {
+                            start_search()
+                        }
+                    }
                 }
                 Button("search") {
-                    start_search()
-                }
-                
-                
-            }
-            HStack {
-                Toggle("only search in home directory", isOn: $limit_search)
-                    .toggleStyle(.checkbox)
-                    .onChange(of: limit_search) {
-                        start_search()
-                    }
-                Spacer()
-                Picker("filter", selection: $filter_dropdown) {
-                    ForEach(FilterOptions.allCases) { option in
-                        Text(option.rawValue)
-                    }
-                }
-                .onChange(of: filter_dropdown) {
-                    start_search()
-                }
-                Picker("Sort by", selection: $search_dropdown) {
-                    ForEach(SortOptions.allCases) { option in
-                        Text(option.rawValue)
-                    }
-                }
-                .onChange(of: search_dropdown) {
-                    start_search()
-                }
+                   start_search()
+               }
                 Spacer()
             }
+            
+            
             Spacer()
             
             if show_status_text {
@@ -165,7 +172,7 @@ struct ContentView: View {
     
     
     nonisolated func search_files(search_query: String, only_in_home_dir: Bool, current_filter_option: FilterOptions) -> Array<String>{
-        if(search_query.count < 3 && current_filter_option == .all) {
+        if(search_query.count < 3) {
             return []
         }
         // create a process and set its output to a pipe
