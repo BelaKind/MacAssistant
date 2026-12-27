@@ -21,6 +21,8 @@ struct ContentView: View {
     @State private var search_task: Task<Void, Never>?
     @State private var search_dropdown: SortOptions = .newest
     @State private var filter_dropdown: FilterOptions = .all
+    @State private var results_shown_dropdown: Int = 100
+    @State private var ResultsOptions: [Int] = [50, 100, 200, 300, 400]
     
     enum SortOptions: String, CaseIterable, Identifiable {
         case newest = "newest"
@@ -59,13 +61,13 @@ struct ContentView: View {
                         
                     }
                     HStack {
-                        Toggle("only search in home directory", isOn: $limit_search)
+                        Toggle("Only search in home directory", isOn: $limit_search)
                             .toggleStyle(.checkbox)
                             .onChange(of: limit_search) {
                                 start_search()
                             }
                         Spacer()
-                        Picker("filter", selection: $filter_dropdown) {
+                        Picker("Filter", selection: $filter_dropdown) {
                             ForEach(FilterOptions.allCases) { option in
                                 Text(option.rawValue)
                             }
@@ -79,6 +81,14 @@ struct ContentView: View {
                             }
                         }
                         .onChange(of: search_dropdown) {
+                            start_search()
+                        }
+                        Picker("Results shown", selection: $results_shown_dropdown) {
+                            ForEach(ResultsOptions, id: \.self) { number in
+                                Text("\(number)")
+                            }
+                        }
+                        .onChange(of: results_shown_dropdown) {
                             start_search()
                         }
                     }
@@ -169,7 +179,7 @@ struct ContentView: View {
     
     
     nonisolated func search_files(search_query: String, only_in_home_dir: Bool, current_filter_option: FilterOptions) -> Array<String>{
-        if(search_query.count < 3) {
+        if(search_query.count < 3 && !(current_filter_option == .apps)) {
             return []
         }
         // create a process and set its output to a pipe
@@ -228,7 +238,7 @@ struct ContentView: View {
             files_found = result
             number_of_all_results = files_found.count
             show_status_text = true
-            files_found = Array(files_found.prefix(100))
+            files_found = Array(files_found.prefix(results_shown_dropdown))
         }
     }
     
