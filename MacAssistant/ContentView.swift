@@ -7,6 +7,7 @@
 
 
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct ContentView: View {
     @Environment(\.appearsActive) var appearsActive
@@ -19,6 +20,7 @@ struct ContentView: View {
     @State private var number_of_all_results: Int = 0
     @State private var search_task: Task<Void, Never>?
     @State private var search_dropdown: SortOptions = .newest
+    @State private var filter_dropdown: FilterOptions = .all
     
     enum SortOptions: String, CaseIterable, Identifiable {
         case newest = "newest"
@@ -27,6 +29,15 @@ struct ContentView: View {
         case modified = "modified"
         case name = "A-Z"
         var id: Self { self }
+    }
+    
+    enum FilterOptions: String, CaseIterable, Identifiable {
+        case all = "all"
+        case pictures = "pictures"
+        case folders = "folders"
+        case files = "files"
+        case apps = "apps"
+        var id: Self { self}
     }
     
     
@@ -53,6 +64,14 @@ struct ContentView: View {
                         start_search()
                     }
                 Spacer()
+                Picker("filter", selection: $filter_dropdown) {
+                    ForEach(FilterOptions.allCases) { option in
+                        Text(option.rawValue)
+                    }
+                }
+                .onChange(of: filter_dropdown) {
+                    start_search()
+                }
                 Picker("Sort by", selection: $search_dropdown) {
                     ForEach(SortOptions.allCases) { option in
                         Text(option.rawValue)
@@ -183,16 +202,18 @@ struct ContentView: View {
         search_task?.cancel() // cancel old task if one exists
         search_task = Task {
             try? await Task.sleep(for: .seconds(0.3)) // wait for 0.3 sec before executing the tasks code
-            get_folder_permissions()
+            get_folder_permissions() // call function that reads the content of secured folders to trigger MacOS' folder permission message
             if Task.isCancelled { // check if cancelled
                 return
             }
             let search_query = search_text
             let limited = limit_search
             let sort_option = search_dropdown
+            let filter_options = filter_dropdown
             let result = await Task.detached {
                 let paths = search_files(search_query: search_query, only_in_home_dir: limited)
-                return sort_files(files_to_sort: paths, sort_by: sort_option)
+                let filtered_files = filter_files(files_to_filter: paths, filter_type: filter_options)
+                return sort_files(files_to_sort: filtered_files, sort_by: sort_option)
             }.value
             if Task.isCancelled { // check if cancelled
                 return
@@ -249,6 +270,39 @@ struct ContentView: View {
         }
         
         return sorted_results_list
+    }
+    
+    nonisolated func filter_files(files_to_filter: [String], filter_type: FilterOptions) -> [String] {
+        var filtered_results_list: [String] = []
+        switch filter_type {
+        case .all:
+            filtered_results_list = files_to_filter
+        case .apps:
+            filtered_results_list = get_specific_file_type(file_list: files_to_filter, image_type: .application)
+        case .files:
+            filtered_results_list = get_specific_file_type(file_list: files_to_filter, image_type: .data)
+        case .folders:
+            filtered_results_list = get_specific_file_type(file_list: files_to_filter, image_type: .folder)
+        case .pictures:
+            filtered_results_list = get_specific_file_type(file_list: files_to_filter, image_type: .image)
+        }
+        return filtered_results_list
+    }
+    
+    nonisolated func get_specific_file_type(file_list: [String], image_type: UTType) -> [String] {
+        var filtered_results_list: [String] = []
+        for file in file_list {
+            let file_url = URL(fileURLWithPath: file)
+            let file_type = try? file_url.resourceValues(forKeys: [.contentTypeKey]).contentType
+            if let unwrapped_file_type = file_type {
+                if unwrapped_file_type.conforms(to: image_type) {
+                    print(file)
+                    filtered_results_list.append("\(file)")
+                }
+            }
+           
+        }
+        return filtered_results_list
     }
     
     func get_meta_data_text_from_sorting(sort_by: SortOptions, file: File) -> String {
