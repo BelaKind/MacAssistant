@@ -9,7 +9,7 @@ A smarter alternative to Siri for your Mac: find any file instantly, organize yo
 ## Installation
 
 To use this program you have to download it under the releases section.
-Because this program is not signed by Apple you have to start it and then go into System Settings -> Privacy & Security and click on "Open Anyway".
+Because this program is not signed by Apple you have to start it and then go into System Settings -> Privacy & Security and click on "Open Anyway". After installation the App doesn't appear in the dock, instead search for a magnifiyng glas in the menubar.
 When you first time search something macOS asks your for permission for secured folders. Click allow or the app can't find files in these folders.
 
 ## Requirements
