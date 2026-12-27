@@ -257,6 +257,7 @@ struct ContentView: View {
             meta_data_text = file.creation_date.formatted(date: .abbreviated, time: .shortened)
         case .size:
             meta_data_text = file.size.formatted(.byteCount(style: .file))
+            print(get_folder_size_from_url(folder_url: URL(fileURLWithPath: "/Users/belakind/Desktop")))
         case .modified:
             meta_data_text = file.modify_date.formatted(date: .abbreviated, time: .shortened)
         case .name:
@@ -267,7 +268,6 @@ struct ContentView: View {
     
     func get_folder_permissions() {
         let home_folder = FileManager.default.homeDirectoryForCurrentUser.lastPathComponent
-        print(home_folder)
         let secured_folders: [String] = ["/Users/\(home_folder)/Documents", "/Users/\(home_folder)/Desktop", "/Users/\(home_folder)/Downloads", "/Users/\(home_folder)/Applications"]
         for folder in secured_folders {
             let folder_url = URL(fileURLWithPath: "\(folder)")
@@ -275,14 +275,36 @@ struct ContentView: View {
                 let folder_items = try FileManager.default.contentsOfDirectory(
                     at: folder_url, includingPropertiesForKeys: nil,
                     options: [.skipsHiddenFiles])
-                for item in folder_items {
-                    //print(item.lastPathComponent)
-                }
                 
             } catch {
                 print("Cannot read directory\(error)")
             }
         }
+    }
+    
+    func get_folder_size_from_url(folder_url: URL) -> Int {
+        var folder_size: Int = 0
+        do {
+            let folder_items = try FileManager.default.enumerator(
+                at: folder_url, includingPropertiesForKeys: nil,
+            )
+            
+            if let unwrapped_item = folder_items{
+                for item in unwrapped_item {
+                    if let url = item as? URL {
+                        let item_size = try url.resourceValues(forKeys:[.fileSizeKey]).fileSize
+                        if let unwrapped_item_size = item_size {
+                            folder_size += unwrapped_item_size as Int
+                        }
+                        
+                        
+                    }
+                }
+            }
+        } catch {
+            print("Cannot read directory \(error)")
+        }
+        return folder_size
     }
 }
 
