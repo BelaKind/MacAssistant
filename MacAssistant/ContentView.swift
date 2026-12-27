@@ -115,6 +115,7 @@ struct ContentView: View {
                 }
             }
             HStack(alignment: .bottom){
+                
                 Button (
                     "quit window"
                 ){
@@ -130,8 +131,14 @@ struct ContentView: View {
                 .labelStyle(.iconOnly)
             }
         }
+        .onChange(of: appearsActive) {
+            if appearsActive == false {
+                dismiss()
+            }
+        }
         .padding(8)
     }
+    
     
     
     nonisolated func search_files(search_query: String, only_in_home_dir: Bool) -> Array<String>{
@@ -252,6 +259,7 @@ struct ContentView: View {
         return meta_data_text
     }
 }
+
 
 #Preview {
     ContentView()
