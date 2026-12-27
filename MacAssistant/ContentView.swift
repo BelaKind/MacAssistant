@@ -60,10 +60,21 @@ struct ContentView: View {
                 }
                 Spacer()
             }
-            
+            Spacer()
             
             if show_status_text {
-                Text("Files found: \(files_found.count) of \(number_of_all_results)")
+                if !files_found.isEmpty {
+                    Text("Files found: \(files_found.count) of \(number_of_all_results)")
+                }else{
+                    Text("no files found - make sure to at least type 3 characters")
+                        .padding(3)
+                        .background {
+                            Rectangle()
+                                .fill(.gray)
+                                .opacity(0.2)
+                        }
+                }
+                
                 List{
                     ForEach(files_found, id: \.path) { file in
                         let file_url = URL(fileURLWithPath: file.path)
@@ -74,11 +85,15 @@ struct ContentView: View {
                                     Text(file_url.lastPathComponent)
                                     Text(file.path)
                                         .foregroundStyle(.gray)
+                                        .lineLimit(1)
+                                        .truncationMode(.head)
+                                        .help(Text(file.path))
                                     HStack {
-                                        Text("\(file.modify_date, style: .date)")
-                                            .foregroundStyle(.gray)
-                                            .font(.caption2)
-                                        Text("\(file.modify_date, style: .time)")
+                                        
+                                        
+                                        
+                                        let meta_data_text = get_meta_data_text_from_sorting(sort_by: search_dropdown, file: file)
+                                        Text("\(meta_data_text)")
                                             .foregroundStyle(.gray)
                                             .font(.caption2)
                                     }
@@ -93,14 +108,21 @@ struct ContentView: View {
                                 NSWorkspace.shared.activateFileViewerSelecting([file_url])
                             }
                         }
-                        .padding()
-                    }
+                                            }
                 }
             }
-
+            HStack(alignment: .bottom){
+                Spacer()
+                Button (
+                    "quit",
+                    systemImage: "xmark.circle"
+                ){
+                    NSApp.terminate(nil)
+                }
+                .labelStyle(.iconOnly)
+            }
         }
-        
-        .padding()
+        .padding(8)
     }
     
     
@@ -167,6 +189,7 @@ struct ContentView: View {
         var creation_date: Date
         var size: Int
         var name: String
+        var meta_data_text: String
     }
     
     nonisolated func sort_files(files_to_sort: [String], sort_by: SortOptions) -> [File] {
@@ -175,7 +198,7 @@ struct ContentView: View {
         for file in files_to_sort {
             let file_url = URL(fileURLWithPath: file)
             let file_meta_data = try? file_url.resourceValues(forKeys: [.contentModificationDateKey, .creationDateKey, .fileSizeKey])
-            let current_file = File(path: file, modify_date: file_meta_data?.contentModificationDate ?? Date.distantPast, creation_date: file_meta_data?.creationDate ?? Date.distantPast, size: file_meta_data?.fileSize ?? 0, name: file_url.lastPathComponent) // create a File with the needed meta data
+            let current_file = File(path: file, modify_date: file_meta_data?.contentModificationDate ?? Date.distantPast, creation_date: file_meta_data?.creationDate ?? Date.distantPast, size: file_meta_data?.fileSize ?? 0, name: file_url.lastPathComponent, meta_data_text: "") // create a File with the needed meta data
             sorted_results_list.append(current_file) // add File to sorted_results_list Array
         }
         switch sort_by {
@@ -202,6 +225,23 @@ struct ContentView: View {
         }
         
         return sorted_results_list
+    }
+    
+    func get_meta_data_text_from_sorting(sort_by: SortOptions, file: File) -> String {
+        var meta_data_text: String = ""
+        switch search_dropdown {
+        case .newest:
+            meta_data_text = file.creation_date.formatted(date: .abbreviated, time: .shortened)
+        case .oldest:
+            meta_data_text = file.creation_date.formatted(date: .abbreviated, time: .shortened)
+        case .size:
+            meta_data_text = file.size.formatted(.byteCount(style: .file))
+        case .modified:
+            meta_data_text = file.modify_date.formatted(date: .abbreviated, time: .shortened)
+        case .name:
+            meta_data_text = "\(file.name.prefix(1))"
+        }
+        return meta_data_text
     }
 }
 
