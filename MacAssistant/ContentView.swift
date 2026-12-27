@@ -117,18 +117,22 @@ struct ContentView: View {
             HStack(alignment: .bottom){
                 
                 Button (
-                    "quit window"
+                    "quit window",
+                    systemImage: "xmark.circle.fill"
                 ){
                     dismiss()
                 }
+                .labelStyle(.iconOnly)
+                .help(Text("close the app window"))
                 Spacer()
                 Button (
                     "quit",
-                    systemImage: "xmark.circle"
+                    systemImage: "power.circle.fill"
                 ){
                     NSApp.terminate(nil)
                 }
                 .labelStyle(.iconOnly)
+                .help(Text("shut down the app"))
             }
         }
         .onChange(of: appearsActive) {
