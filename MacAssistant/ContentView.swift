@@ -88,7 +88,7 @@ struct ContentView: View {
                 if !files_found.isEmpty {
                     Text("Files found: \(files_found.count) of \(number_of_all_results)")
                 }else{
-                    Text("no files found - make sure to at least type 3 characters")
+                    Text("no files found - make sure to at least type 3 characters or choose a filter")
                         .padding(3)
                         .background {
                             Rectangle()
@@ -164,8 +164,8 @@ struct ContentView: View {
     
     
     
-    nonisolated func search_files(search_query: String, only_in_home_dir: Bool) -> Array<String>{
-        if(search_query.count < 3) {
+    nonisolated func search_files(search_query: String, only_in_home_dir: Bool, current_filter_option: FilterOptions) -> Array<String>{
+        if(search_query.count < 3 && current_filter_option == .all) {
             return []
         }
         // create a process and set its output to a pipe
@@ -176,6 +176,9 @@ struct ContentView: View {
             process.arguments = ["-onlyin", FileManager.default.homeDirectoryForCurrentUser.path, "-name", search_query]
         }else {
             process.arguments = ["-name", search_query]
+        }
+        if search_query.count == 0 && (current_filter_option == .apps) {
+            process.arguments = ["kMDItemContentType == 'com.apple.application-bundle'"]
         }
         process.standardOutput = pipe
         
@@ -209,10 +212,10 @@ struct ContentView: View {
             let search_query = search_text
             let limited = limit_search
             let sort_option = search_dropdown
-            let filter_options = filter_dropdown
+            let filter_option = filter_dropdown
             let result = await Task.detached {
-                let paths = search_files(search_query: search_query, only_in_home_dir: limited)
-                let filtered_files = filter_files(files_to_filter: paths, filter_type: filter_options)
+                let paths = search_files(search_query: search_query, only_in_home_dir: limited, current_filter_option: filter_option)
+                let filtered_files = filter_files(files_to_filter: paths, filter_type: filter_option)
                 return sort_files(files_to_sort: filtered_files, sort_by: sort_option)
             }.value
             if Task.isCancelled { // check if cancelled
@@ -296,7 +299,6 @@ struct ContentView: View {
             let file_type = try? file_url.resourceValues(forKeys: [.contentTypeKey]).contentType
             if let unwrapped_file_type = file_type {
                 if unwrapped_file_type.conforms(to: image_type) {
-                    print(file)
                     filtered_results_list.append("\(file)")
                 }
             }
