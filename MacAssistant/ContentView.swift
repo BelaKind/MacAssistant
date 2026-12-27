@@ -179,7 +179,7 @@ struct ContentView: View {
     
     
     nonisolated func search_files(search_query: String, only_in_home_dir: Bool, current_filter_option: FilterOptions) -> Array<String>{
-        if(search_query.count < 3 && !(current_filter_option == .apps)) {
+        if(search_query.count < 3 && !(current_filter_option == .apps || current_filter_option == .pictures)) {
             return []
         }
         // create a process and set its output to a pipe
@@ -193,6 +193,9 @@ struct ContentView: View {
         }
         if search_query.count == 0 && (current_filter_option == .apps) {
             process.arguments = ["kMDItemContentType == 'com.apple.application-bundle'"]
+        }
+        if search_query.count == 0 && (current_filter_option == .pictures) {
+            process.arguments = ["kMDItemContentTypeTree == 'public.image'"]
         }
         process.standardOutput = pipe
         
