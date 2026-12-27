@@ -28,6 +28,7 @@ struct ContentView: View {
         case size = "size"
         case modified = "modified"
         case name = "A-Z"
+        case name_reverse = "Z-A"
         var id: Self { self }
     }
     
@@ -273,6 +274,10 @@ struct ContentView: View {
             sorted_results_list = sorted_results_list.sorted(by: { a, b in
                 return a.name < b.name
             })
+        case .name_reverse:
+            sorted_results_list = sorted_results_list.sorted(by: { a, b in
+                return a.name > b.name
+            })
         case .modified:
             sorted_results_list = sorted_results_list.sorted(by: { a, b in
                 return a.modify_date > b.modify_date
@@ -326,6 +331,8 @@ struct ContentView: View {
         case .modified:
             meta_data_text = file.modify_date.formatted(date: .abbreviated, time: .shortened)
         case .name:
+            meta_data_text = "\(file.name.prefix(1))"
+        case .name_reverse:
             meta_data_text = "\(file.name.prefix(1))"
         }
         return meta_data_text
