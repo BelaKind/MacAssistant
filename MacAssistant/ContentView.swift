@@ -266,15 +266,17 @@ struct ContentView: View {
     }
     
     func get_folder_permissions() {
-        let secured_folders: [String] = ["/Users/belakind/Documents", "/Users/belakind/Desktop", "/Users/belakind/Downloads"]
+        let home_folder = FileManager.default.homeDirectoryForCurrentUser.lastPathComponent
+        print(home_folder)
+        let secured_folders: [String] = ["/Users/\(home_folder)/Documents", "/Users/\(home_folder)/Desktop", "/Users/\(home_folder)/Downloads", "/Users/\(home_folder)/Applications"]
         for folder in secured_folders {
-            var folder_url = URL(fileURLWithPath: "\(folder)")
+            let folder_url = URL(fileURLWithPath: "\(folder)")
             do {
                 let folder_items = try FileManager.default.contentsOfDirectory(
                     at: folder_url, includingPropertiesForKeys: nil,
                     options: [.skipsHiddenFiles])
                 for item in folder_items {
-                    print(item.lastPathComponent)
+                    //print(item.lastPathComponent)
                 }
                 
             } catch {
