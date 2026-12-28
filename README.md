@@ -56,4 +56,5 @@ This program uses the SwiftUI framework, so it is written in Swift with Xcode.
 
 ## Side note
 
-I'm building this program for the Terra event by Hack Club. In this and the last week I concentrated my work on the simple file browser now it's time to add first functionality with a local AI.
+I'm building this program for the Terra event by Hack Club. In this and the last week I concentrated my work on the simple file browser now it's time to add first functionality with a local AI. 
+I'm not planning to add just a chatbot like window but I want to try to implement the AI so that it just helps there were you are currently working. So like auto completion or auto suggestion when typing search Inquiry.
