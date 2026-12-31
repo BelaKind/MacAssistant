@@ -239,6 +239,7 @@ struct ContentView: View {
                 return
             }
             files_found = result
+            get_recently_opened_files(file_list: result)
             number_of_all_results = files_found.count
             show_status_text = true
             files_found = Array(files_found.prefix(results_shown_dropdown))
@@ -381,6 +382,25 @@ struct ContentView: View {
             }
         }
         return folder_size
+    }
+    
+    // get a list of the opened files from the past month
+    
+    nonisolated func get_recently_opened_files(file_list: [File]) {
+        var recent_files: [String] = []
+        for file in file_list {
+            let file_url = URL(fileURLWithPath: file.path)
+            let file_access_date = try? file_url.resourceValues(forKeys: [.ac]).contentAccessDate
+            let last_month = Calendar.current.date(byAdding: .month, value: -1, to: Date.now)
+            if let unwrapped_date = last_month, let unwrapped_access_date = file_access_date{
+                if unwrapped_access_date > unwrapped_date {
+                    recent_files.append(file.path)
+                    print(unwrapped_access_date)
+                }
+            }
+            
+        }
+        print(recent_files)
     }
 }
 
