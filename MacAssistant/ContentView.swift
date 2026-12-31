@@ -50,14 +50,21 @@ struct ContentView: View {
             HStack(alignment: .top) {
                 VStack {
                     HStack {
-                        TextField(
-                            "search for files",
-                            text: $search_text + suggested_filename
-                        )
-                        .onChange(of: search_text) {
-                            start_search()
+                        ZStack(alignment: .leading) {
+                            TextField(
+                                "search for files",
+                                text: $search_text
+                            )
+                            .onChange(of: search_text) {
+                                start_search()
+                            }
+                            .focusable()
+                            .textFieldStyle(.plain)
+                           Text(suggested_filename)
+                                .foregroundStyle(.gray)
                         }
-                       
+
+                        
                         
                         
                     }
