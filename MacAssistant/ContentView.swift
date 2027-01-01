@@ -63,7 +63,7 @@ struct ContentView: View {
                             HStack(spacing: 0.0){
                                 Text(search_text)
                                     .opacity(0.0) // set invisible to only work as a spaceholder
-                                Text(suggested_filename)
+                                Text(suggested_filename.dropFirst(search_text.count))
                                      .foregroundStyle(.gray)
                             }
                            
@@ -264,7 +264,6 @@ struct ContentView: View {
             files_found = result
             let recently_opened_files = get_recently_opened_files(file_list: result)
             suggested_filename = suggest_filename(possible_names: recently_opened_files, search_query: search_query)
-            suggested_filename = "\(suggested_filename.dropFirst(search_query.count))"
             number_of_all_results = files_found.count
             show_status_text = true
             files_found = Array(files_found.prefix(results_shown_dropdown))
