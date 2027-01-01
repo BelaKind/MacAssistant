@@ -24,6 +24,7 @@ struct ContentView: View {
     @State private var results_shown_dropdown: Int = 100
     @State private var ResultsOptions: [Int] = [50, 100, 200, 300, 400]
     @State private var suggested_filename: String = ""
+    @FocusState private var isTextInputFocused: Bool
     
     enum SortOptions: String, CaseIterable, Identifiable {
         case newest = "newest"
@@ -58,15 +59,24 @@ struct ContentView: View {
                             .onChange(of: search_text) {
                                 start_search()
                             }
-                            .focusable()
                             .textFieldStyle(.plain)
                            Text(suggested_filename)
                                 .foregroundStyle(.gray)
                         }
-
+                        .padding(4)
+                        .overlay {
+                            if isTextInputFocused {
+                                RoundedRectangle(cornerRadius: 7)
+                                    .stroke(Color.accentColor, lineWidth: 2)
+                                    .opacity(0.5)
+                            }else{
+                                RoundedRectangle(cornerRadius: 7)
+                                    .stroke(Color.gray, lineWidth: 2)
+                                    .opacity(0.5)
+                            }
+                        }
                         
-                        
-                        
+                        .focused($isTextInputFocused)
                     }
                     HStack {
                         Toggle("Only search in home directory", isOn: $limit_search)
