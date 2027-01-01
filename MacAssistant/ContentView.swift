@@ -68,12 +68,17 @@ struct ContentView: View {
                             }
                            
                         }
+                        .onKeyPress(.tab) {
+                            search_text = suggested_filename
+                            return .handled
+                        }
                         .padding(4)
                         .overlay {
                             if isTextInputFocused {
                                 RoundedRectangle(cornerRadius: 7)
                                     .stroke(Color.accentColor, lineWidth: 2)
                                     .opacity(0.5)
+                                    
                             }else{
                                 RoundedRectangle(cornerRadius: 7)
                                     .stroke(Color.gray, lineWidth: 2)
